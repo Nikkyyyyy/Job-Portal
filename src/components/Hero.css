@@ -1,0 +1,42 @@
+.hero {
+  text-align: center;
+  padding: 90px 20px;
+  background-color: #eff6ff;
+}
+
+.hero h1 {
+  font-size: 44px;
+  color: #1e293b;
+  margin-bottom: 18px;
+}
+
+.hero p {
+  font-size: 18px;
+  color: #64748b;
+  margin-bottom: 35px;
+}
+
+.search-box {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  max-width: 850px;
+  margin: auto;
+}
+
+.search-box input {
+  padding: 15px;
+  width: 280px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.search-box button {
+  padding: 15px 25px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+}
