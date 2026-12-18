@@ -1,6 +1,7 @@
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import FeaturedJobs from "./components/FeaturedJobs";
+import HowItWorks from "./components/HowItWorks";
 
 function App() {
   return (
@@ -8,6 +9,7 @@ function App() {
       <Navbar />
       <Hero />
       <FeaturedJobs />
+      <HowItWorks />
     </div>
   );
 }
