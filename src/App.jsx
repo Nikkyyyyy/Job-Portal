@@ -1,8 +1,13 @@
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import FeaturedJobs from "./components/FeaturedJobs";
+
 function App() {
   return (
     <div>
-      <h1>JobPortal</h1>
-      <p>Find your dream job today.</p>
+      <Navbar />
+      <Hero />
+      <FeaturedJobs />
     </div>
   );
 }
