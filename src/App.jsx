@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import FeaturedJobs from "./components/FeaturedJobs";
 import HowItWorks from "./components/HowItWorks";
+import Jobs from "./pages/Jobs";
 
 function Home() {
   return (
@@ -12,15 +13,6 @@ function Home() {
       <FeaturedJobs />
       <HowItWorks />
     </>
-  );
-}
-
-function Jobs() {
-  return (
-    <div>
-      <h1>Browse All Jobs</h1>
-      <p>Find your next career opportunity.</p>
-    </div>
   );
 }
 
