@@ -6,6 +6,8 @@ import Hero from "./components/Hero";
 import FeaturedJobs from "./components/FeaturedJobs";
 import HowItWorks from "./components/HowItWorks";
 import Jobs from "./pages/Jobs";
+import JobDetails from "./pages/JobDetails";
+import Application from "./pages/Application";
 
 function Home() {
   return (
@@ -25,6 +27,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/jobs" element={<Jobs />} />
+        <Route path="/jobs/:id" element={<JobDetails />} />
+        <Route path="/jobs/:id/apply" element={<Application />} />
       </Routes>
     </BrowserRouter>
   );

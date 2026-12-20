@@ -1,6 +1,7 @@
 import "./JobCard.css";
+import { Link } from "react-router-dom";
 
-function JobCard({ title, company, location, salary, category }) {
+function JobCard({ id, title, company, location, salary, category }) {
   return (
     <div className="job-card">
       <span className="job-category">{category}</span>
@@ -14,7 +15,9 @@ function JobCard({ title, company, location, salary, category }) {
         <p>💰 {salary}</p>
       </div>
 
-      <button className="apply-btn">Apply Now</button>
+      <Link to={`/jobs/${id}`} className="apply-btn">
+        View Details
+      </Link>
     </div>
   );
 }

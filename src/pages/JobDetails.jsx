@@ -1,0 +1,73 @@
+import { useParams, Link } from "react-router-dom";
+import jobs from "../data/jobs";
+import "./JobDetails.css";
+
+function JobDetails() {
+  const { id } = useParams();
+
+  const job = jobs.find((job) => job.id === Number(id));
+
+  if (!job) {
+    return <h2>Job not found!</h2>;
+  }
+
+  return (
+    <div className="job-details-page">
+      <Link to="/jobs" className="back-link">
+        ← Back to Jobs
+      </Link>
+
+      <div className="details-layout">
+        <div className="details-main">
+          <div className="details-header">
+            <span className="job-category">{job.category}</span>
+
+            <h1>{job.title}</h1>
+            <h3>{job.company}</h3>
+
+            <div className="job-meta">
+              <span>📍 {job.location}</span>
+              <span>💰 {job.salary}</span>
+            </div>
+          </div>
+
+          <section className="details-section">
+            <h2>About the Job</h2>
+            <p>{job.description}</p>
+          </section>
+
+          <section className="details-section">
+            <h2>Responsibilities</h2>
+
+            <ul>
+              {job.responsibilities.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="details-section">
+            <h2>Required Skills</h2>
+
+            <div className="skills-list">
+              {job.skills.map((skill) => (
+                <span key={skill}>{skill}</span>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className="apply-sidebar">
+          <h2>Interested in this job?</h2>
+          <p>Take the next step in your career and apply today.</p>
+
+          <Link to={`/jobs/${id}/apply`} className="details-apply-btn">
+            Apply Now
+          </Link>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export default JobDetails;

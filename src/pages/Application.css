@@ -1,0 +1,108 @@
+.application-page {
+  max-width: 650px;
+  margin: 50px auto;
+  padding: 35px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+}
+
+.application-page h1 {
+  color: #0f172a;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.application-page > p {
+  color: #64748b;
+  margin-bottom: 30px;
+  font-size: 15px;
+}
+
+.application-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.application-page label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.application-page input,
+.application-page textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.application-page input:focus,
+.application-page textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.application-page textarea {
+  resize: vertical;
+}
+
+.application-page form button {
+  margin-top: 20px;
+  padding: 14px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.application-page form button:hover {
+  background: #1d4ed8;
+}
+
+/* Success Message */
+
+.application-success {
+  max-width: 550px;
+  margin: 100px auto;
+  padding: 45px 30px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+}
+
+.application-success h1 {
+  color: #15803d;
+  margin-bottom: 15px;
+}
+
+.application-success p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .application-page {
+    margin: 25px 16px;
+    padding: 24px 18px;
+  }
+
+  .application-page h1 {
+    font-size: 23px;
+  }
+}
