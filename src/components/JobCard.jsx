@@ -1,17 +1,20 @@
 import "./JobCard.css";
 
-function JobCard({ title, company, location, salary }) {
+function JobCard({ title, company, location, salary, category }) {
   return (
     <div className="job-card">
+      <span className="job-category">{category}</span>
+
       <h3>{title}</h3>
 
-      <p>{company}</p>
+      <p className="job-company">{company}</p>
 
-      <p>{location}</p>
+      <div className="job-details">
+        <p>📍 {location}</p>
+        <p>💰 {salary}</p>
+      </div>
 
-      <p>{salary}</p>
-
-      <button>Apply Now</button>
+      <button className="apply-btn">Apply Now</button>
     </div>
   );
 }

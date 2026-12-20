@@ -4,10 +4,19 @@ import jobs from "../data/jobs";
 
 function Jobs() {
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All");
 
-  const filteredJobs = jobs.filter((job) =>
-    job.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const categories = ["All", "Frontend", "Backend", "Full Stack", "Design"];
+
+  const filteredJobs = jobs.filter((job) => {
+    const matchesSearch = job.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchesCategory = category === "All" || job.category === category;
+
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="jobs-page">
@@ -22,6 +31,18 @@ function Jobs() {
         onChange={(e) => setSearch(e.target.value)}
       />
 
+      <div className="category-filters">
+        {categories.map((item) => (
+          <button
+            key={item}
+            onClick={() => setCategory(item)}
+            className={category === item ? "active-category" : ""}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
       <div className="jobs-container">
         {filteredJobs.map((job) => (
           <JobCard
@@ -30,11 +51,14 @@ function Jobs() {
             company={job.company}
             location={job.location}
             salary={job.salary}
+            category={job.category}
           />
         ))}
       </div>
 
-      {filteredJobs.length === 0 && <p>No jobs found. Try another search.</p>}
+      {filteredJobs.length === 0 && (
+        <p>No jobs found. Try another search or category.</p>
+      )}
     </div>
   );
 }
