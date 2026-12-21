@@ -9,9 +9,12 @@ function Jobs() {
   const categories = ["All", "Frontend", "Backend", "Full Stack", "Design"];
 
   const filteredJobs = jobs.filter((job) => {
-    const matchesSearch = job.title
-      .toLowerCase()
-      .includes(search.toLowerCase());
+    const searchTerm = search.toLowerCase().trim();
+
+    const matchesSearch =
+      job.title.toLowerCase().includes(searchTerm) ||
+      job.company.toLowerCase().includes(searchTerm) ||
+      job.location.toLowerCase().includes(searchTerm);
 
     const matchesCategory = category === "All" || job.category === category;
 
@@ -26,7 +29,7 @@ function Jobs() {
       <input
         className="jobs-search"
         type="text"
-        placeholder="Search jobs by title..."
+        placeholder="Search by job title, company or location..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
