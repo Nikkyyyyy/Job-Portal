@@ -8,6 +8,7 @@
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
+  min-height: 310px;
 }
 
 .job-card:hover {
@@ -16,7 +17,6 @@
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
 }
 
-/* Category Badge */
 .job-category {
   display: inline-block;
   align-self: flex-start;
@@ -29,14 +29,18 @@
   margin-bottom: 18px;
 }
 
-/* Job Title */
 .job-card h3 {
   color: #0f172a;
   font-size: 20px;
+  line-height: 1.4;
   margin-bottom: 8px;
+  transition: color 0.2s ease;
 }
 
-/* Company */
+.job-card:hover h3 {
+  color: #2563eb;
+}
+
 .job-card .job-company {
   color: #64748b;
   font-size: 15px;
@@ -44,7 +48,6 @@
   margin-bottom: 20px;
 }
 
-/* Job Details */
 .job-details {
   border-top: 1px solid #f1f5f9;
   padding-top: 16px;
@@ -55,10 +58,12 @@
   color: #64748b;
   margin-bottom: 12px;
   font-size: 14px;
+  line-height: 1.5;
 }
 
-/* Apply Button */
 .job-card .apply-btn {
+  display: block;
+  text-align: center;
   width: 100%;
   margin-top: 15px;
   padding: 12px;
@@ -69,9 +74,19 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease;
+  text-decoration: none;
+  transition: all 0.2s ease;
 }
 
 .job-card .apply-btn:hover {
   background: #1d4ed8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+}
+
+@media (max-width: 600px) {
+  .job-card {
+    min-height: auto;
+    padding: 22px;
+  }
 }
