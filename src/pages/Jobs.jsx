@@ -11,15 +11,28 @@ function Jobs() {
   const filteredJobs = jobs.filter((job) => {
     const searchTerm = search.toLowerCase().trim();
 
-    const matchesSearch =
-      job.title.toLowerCase().includes(searchTerm) ||
-      job.company.toLowerCase().includes(searchTerm) ||
-      job.location.toLowerCase().includes(searchTerm);
+    const searchableContent = [
+      job.title,
+      job.company,
+      job.location,
+      job.description,
+      ...(job.skills || []),
+      ...(job.responsibilities || []),
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const matchesSearch = searchableContent.includes(searchTerm);
 
     const matchesCategory = category === "All" || job.category === category;
 
     return matchesSearch && matchesCategory;
   });
+
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("All");
+  };
 
   return (
     <div className="jobs-page">
@@ -29,7 +42,7 @@ function Jobs() {
       <input
         className="jobs-search"
         type="text"
-        placeholder="Search by job title, company or location..."
+        placeholder="Search jobs, companies, skills or location..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
@@ -46,22 +59,42 @@ function Jobs() {
         ))}
       </div>
 
-      <div className="jobs-container">
-        {filteredJobs.map((job) => (
-          <JobCard
-            key={job.id}
-            id={job.id}
-            title={job.title}
-            company={job.company}
-            location={job.location}
-            salary={job.salary}
-            category={job.category}
-          />
-        ))}
+      <div className="jobs-results-header">
+        <p>
+          Showing <strong>{filteredJobs.length}</strong> of{" "}
+          <strong>{jobs.length}</strong> jobs
+        </p>
+
+        {(search || category !== "All") && (
+          <button className="clear-filters" onClick={clearFilters}>
+            Clear Filters ✕
+          </button>
+        )}
       </div>
 
-      {filteredJobs.length === 0 && (
-        <p>No jobs found. Try another search or category.</p>
+      {filteredJobs.length > 0 ? (
+        <div className="jobs-container">
+          {filteredJobs.map((job) => (
+            <JobCard
+              key={job.id}
+              id={job.id}
+              title={job.title}
+              company={job.company}
+              location={job.location}
+              salary={job.salary}
+              category={job.category}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="no-jobs-found">
+          <h2>No Jobs Found</h2>
+          <p>
+            We couldn't find any jobs matching your search. Try different
+            keywords or clear your filters.
+          </p>
+          <button onClick={clearFilters}>Clear Filters</button>
+        </div>
       )}
     </div>
   );

@@ -119,3 +119,85 @@
     font-size: 13px;
   }
 }
+
+/* Job Search Results Header */
+.jobs-results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.jobs-results-header p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+.jobs-results-header strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.clear-filters {
+  padding: 9px 16px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-filters:hover {
+  background: #dbeafe;
+}
+
+/* No Jobs Found */
+.no-jobs-found {
+  text-align: center;
+  padding: 65px 20px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+}
+
+.no-jobs-found h2 {
+  color: #0f172a;
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.no-jobs-found p {
+  max-width: 430px;
+  margin: 0 auto 22px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.no-jobs-found button {
+  padding: 11px 22px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.no-jobs-found button:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 500px) {
+  .jobs-results-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
