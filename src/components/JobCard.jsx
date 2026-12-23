@@ -1,10 +1,28 @@
 import "./JobCard.css";
 import { Link } from "react-router-dom";
 
-function JobCard({ id, title, company, location, salary, category }) {
+function JobCard({
+  id,
+  title,
+  company,
+  location,
+  salary,
+  category,
+  isSaved,
+  onToggleSave,
+}) {
   return (
     <div className="job-card">
       <span className="job-category">{category}</span>
+
+      <button
+        className={`save-job-btn ${isSaved ? "saved" : ""}`}
+        onClick={() => onToggleSave(id)}
+        aria-label={isSaved ? "Remove saved job" : "Save job"}
+        title={isSaved ? "Remove saved job" : "Save job"}
+      >
+        {isSaved ? "♥" : "♡"}
+      </button>
 
       <h3>{title}</h3>
 

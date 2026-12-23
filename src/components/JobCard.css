@@ -90,3 +90,45 @@
     padding: 22px;
   }
 }
+
+/* Save Job Bookmark Button */
+
+.job-card {
+  position: relative;
+}
+
+.save-job-btn {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 22px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.save-job-btn:hover {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+  transform: scale(1.08);
+}
+
+.save-job-btn.saved {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.save-job-btn.saved:hover {
+  background: #dbeafe;
+  color: #1d4ed8;
+}

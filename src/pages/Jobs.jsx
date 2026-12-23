@@ -6,6 +6,20 @@ function Jobs() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
 
+  const [savedJobs, setSavedJobs] = useState(() => {
+    const storedJobs = localStorage.getItem("savedJobs");
+    return storedJobs ? JSON.parse(storedJobs) : [];
+  });
+
+  const toggleSaveJob = (id) => {
+    const updatedJobs = savedJobs.includes(id)
+      ? savedJobs.filter((jobId) => jobId !== id)
+      : [...savedJobs, id];
+
+    setSavedJobs(updatedJobs);
+    localStorage.setItem("savedJobs", JSON.stringify(updatedJobs));
+  };
+
   const categories = ["All", "Frontend", "Backend", "Full Stack", "Design"];
 
   const filteredJobs = jobs.filter((job) => {
@@ -23,7 +37,6 @@ function Jobs() {
       .toLowerCase();
 
     const matchesSearch = searchableContent.includes(searchTerm);
-
     const matchesCategory = category === "All" || job.category === category;
 
     return matchesSearch && matchesCategory;
@@ -83,6 +96,8 @@ function Jobs() {
               location={job.location}
               salary={job.salary}
               category={job.category}
+              isSaved={savedJobs.includes(job.id)}
+              onToggleSave={toggleSaveJob}
             />
           ))}
         </div>
