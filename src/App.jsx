@@ -10,6 +10,7 @@ import Footer from "./components/Footer";
 import Jobs from "./pages/Jobs";
 import JobDetails from "./pages/JobDetails";
 import Application from "./pages/Application";
+import SavedJobs from "./pages/SavedJobs";
 
 function Home() {
   return (
@@ -31,6 +32,7 @@ function App() {
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:id" element={<JobDetails />} />
         <Route path="/jobs/:id/apply" element={<Application />} />
+        <Route path="/saved-jobs" element={<SavedJobs />} />
       </Routes>
 
       <Footer />

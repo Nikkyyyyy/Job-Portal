@@ -1,0 +1,58 @@
+.saved-jobs-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 65px 30px 90px;
+  min-height: 65vh;
+}
+
+.saved-jobs-page h1 {
+  font-size: 34px;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.saved-jobs-page > p {
+  color: #64748b;
+  margin-bottom: 30px;
+  font-size: 15px;
+}
+
+.saved-jobs-count {
+  display: inline-block;
+  padding: 9px 16px;
+  margin-bottom: 28px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.no-saved-jobs {
+  text-align: center;
+  padding: 65px 20px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+}
+
+.no-saved-jobs h2 {
+  color: #0f172a;
+  margin-bottom: 12px;
+  font-size: 23px;
+}
+
+.no-saved-jobs p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .saved-jobs-page {
+    padding: 45px 18px 65px;
+  }
+
+  .saved-jobs-page h1 {
+    font-size: 28px;
+  }
+}
