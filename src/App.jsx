@@ -5,6 +5,8 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import FeaturedJobs from "./components/FeaturedJobs";
 import HowItWorks from "./components/HowItWorks";
+import Footer from "./components/Footer";
+
 import Jobs from "./pages/Jobs";
 import JobDetails from "./pages/JobDetails";
 import Application from "./pages/Application";
@@ -30,6 +32,8 @@ function App() {
         <Route path="/jobs/:id" element={<JobDetails />} />
         <Route path="/jobs/:id/apply" element={<Application />} />
       </Routes>
+
+      <Footer />
     </BrowserRouter>
   );
 }
