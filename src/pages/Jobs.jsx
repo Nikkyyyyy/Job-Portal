@@ -5,6 +5,7 @@ import jobs from "../data/jobs";
 function Jobs() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("recent");
 
   const [savedJobs, setSavedJobs] = useState(() => {
     const storedJobs = localStorage.getItem("savedJobs");
@@ -42,9 +43,27 @@ function Jobs() {
     return matchesSearch && matchesCategory;
   });
 
+  const getSalaryNumber = (salary) => {
+    const numbers = salary.replace(/,/g, "").match(/\d+/g);
+    return numbers ? Number(numbers[numbers.length - 1]) : 0;
+  };
+
+  const sortedJobs = [...filteredJobs].sort((a, b) => {
+    if (sortBy === "high") {
+      return getSalaryNumber(b.salary) - getSalaryNumber(a.salary);
+    }
+
+    if (sortBy === "low") {
+      return getSalaryNumber(a.salary) - getSalaryNumber(b.salary);
+    }
+
+    return jobs.indexOf(a) - jobs.indexOf(b);
+  });
+
   const clearFilters = () => {
     setSearch("");
     setCategory("All");
+    setSortBy("recent");
   };
 
   return (
@@ -74,20 +93,30 @@ function Jobs() {
 
       <div className="jobs-results-header">
         <p>
-          Showing <strong>{filteredJobs.length}</strong> of{" "}
+          Showing <strong>{sortedJobs.length}</strong> of{" "}
           <strong>{jobs.length}</strong> jobs
         </p>
 
-        {(search || category !== "All") && (
+        <select
+          className="jobs-sort"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="recent">Recently Added</option>
+          <option value="high">Salary: High to Low</option>
+          <option value="low">Salary: Low to High</option>
+        </select>
+
+        {(search || category !== "All" || sortBy !== "recent") && (
           <button className="clear-filters" onClick={clearFilters}>
             Clear Filters ✕
           </button>
         )}
       </div>
 
-      {filteredJobs.length > 0 ? (
+      {sortedJobs.length > 0 ? (
         <div className="jobs-container">
-          {filteredJobs.map((job) => (
+          {sortedJobs.map((job) => (
             <JobCard
               key={job.id}
               id={job.id}
