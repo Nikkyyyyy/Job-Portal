@@ -5,8 +5,13 @@ import "./SavedJobs.css";
 
 function SavedJobs() {
   const [savedJobs, setSavedJobs] = useState(() => {
-    const storedJobs = localStorage.getItem("savedJobs");
-    return storedJobs ? JSON.parse(storedJobs) : [];
+    try {
+      const storedJobs = JSON.parse(localStorage.getItem("savedJobs") || "[]");
+
+      return Array.isArray(storedJobs) ? storedJobs : [];
+    } catch {
+      return [];
+    }
   });
 
   const savedJobList = jobs.filter((job) => savedJobs.includes(job.id));

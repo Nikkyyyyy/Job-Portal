@@ -82,7 +82,12 @@ function Application() {
   };
 
   if (!job) {
-    return <h2>Job not found!</h2>;
+    return (
+      <div className="application-page">
+        <h2>Job not found!</h2>
+        <Link to="/jobs">Browse Jobs</Link>
+      </div>
+    );
   }
 
   if (submitted) {
