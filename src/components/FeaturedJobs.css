@@ -1,48 +1,63 @@
 .featured-jobs {
-  padding: 80px 24px;
+  padding: 90px 24px;
   text-align: center;
   background: #f8fafc;
 }
 
 .featured-jobs h2 {
-  font-size: 36px;
+  font-size: 38px;
   font-weight: 800;
-  letter-spacing: -0.8px;
-  margin-bottom: 12px;
+  letter-spacing: -1px;
+  margin-bottom: 14px;
   color: #0f172a;
 }
 
 .section-description {
   color: #64748b;
   font-size: 16px;
-  margin-bottom: 45px;
+  line-height: 1.7;
+  margin: 0 auto 48px;
+  max-width: 600px;
 }
 
 .featured-jobs .jobs-container {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 26px;
   max-width: 1150px;
   margin: auto;
   text-align: left;
+  align-items: stretch;
 }
 
 @media (max-width: 900px) {
+  .featured-jobs {
+    padding: 75px 22px;
+  }
+
   .featured-jobs .jobs-container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
 @media (max-width: 600px) {
   .featured-jobs {
-    padding: 55px 18px;
+    padding: 60px 18px;
   }
 
   .featured-jobs h2 {
-    font-size: 28px;
+    font-size: 29px;
+    letter-spacing: -0.6px;
+  }
+
+  .section-description {
+    font-size: 14px;
+    margin-bottom: 32px;
   }
 
   .featured-jobs .jobs-container {
     grid-template-columns: 1fr;
+    gap: 18px;
   }
 }
