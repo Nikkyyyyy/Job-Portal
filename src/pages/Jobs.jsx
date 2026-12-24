@@ -1,3 +1,4 @@
+import "./Jobs.css";
 import { useState } from "react";
 import JobCard from "../components/JobCard";
 import jobs from "../data/jobs";
