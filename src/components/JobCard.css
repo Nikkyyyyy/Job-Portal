@@ -1,14 +1,16 @@
 .job-card {
-  background: #ffffff;
-  padding: 26px;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  text-align: left;
-  transition: all 0.25s ease;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 310px;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.25s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .job-card:hover {
@@ -34,6 +36,8 @@
   font-size: 20px;
   line-height: 1.4;
   margin-bottom: 8px;
+  padding-right: 35px;
+  overflow-wrap: anywhere;
   transition: color 0.2s ease;
 }
 
@@ -63,38 +67,25 @@
 
 .job-card .apply-btn {
   display: block;
-  text-align: center;
   width: 100%;
   margin-top: 15px;
   padding: 12px;
   background: #2563eb;
-  color: white;
+  color: #ffffff;
   border: none;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  text-align: center;
   text-decoration: none;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .job-card .apply-btn:hover {
   background: #1d4ed8;
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
-}
-
-@media (max-width: 600px) {
-  .job-card {
-    min-height: auto;
-    padding: 22px;
-  }
-}
-
-/* Save Job Bookmark Button */
-
-.job-card {
-  position: relative;
 }
 
 .save-job-btn {
@@ -131,4 +122,37 @@
 .save-job-btn.saved:hover {
   background: #dbeafe;
   color: #1d4ed8;
+}
+
+.save-job-btn:focus-visible,
+.job-card .apply-btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .job-card {
+    min-height: auto;
+    padding: 22px;
+  }
+
+  .save-job-btn {
+    top: 18px;
+    right: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job-card,
+  .job-card h3,
+  .job-card .apply-btn,
+  .save-job-btn {
+    transition: none;
+  }
+
+  .job-card:hover,
+  .job-card .apply-btn:hover,
+  .save-job-btn:hover {
+    transform: none;
+  }
 }
