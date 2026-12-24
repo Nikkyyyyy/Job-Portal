@@ -8,7 +8,14 @@ function JobDetails() {
   const job = jobs.find((job) => job.id === Number(id));
 
   if (!job) {
-    return <h2>Job not found!</h2>;
+    return (
+      <div className="job-details-page">
+        <h2>Job not found!</h2>
+        <Link to="/jobs" className="back-link">
+          Back to Jobs
+        </Link>
+      </div>
+    );
   }
 
   return (
@@ -21,7 +28,6 @@ function JobDetails() {
         <div className="details-main">
           <div className="details-header">
             <span className="job-category">{job.category}</span>
-
             <h1>{job.title}</h1>
             <h3>{job.company}</h3>
 
@@ -38,22 +44,28 @@ function JobDetails() {
 
           <section className="details-section">
             <h2>Responsibilities</h2>
-
-            <ul>
-              {job.responsibilities.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
+            {job.responsibilities?.length > 0 ? (
+              <ul>
+                {job.responsibilities.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>No responsibilities listed.</p>
+            )}
           </section>
 
           <section className="details-section">
             <h2>Required Skills</h2>
-
-            <div className="skills-list">
-              {job.skills.map((skill) => (
-                <span key={skill}>{skill}</span>
-              ))}
-            </div>
+            {job.skills?.length > 0 ? (
+              <div className="skills-list">
+                {job.skills.map((skill) => (
+                  <span key={skill}>{skill}</span>
+                ))}
+              </div>
+            ) : (
+              <p>No skills listed.</p>
+            )}
           </section>
         </div>
 
