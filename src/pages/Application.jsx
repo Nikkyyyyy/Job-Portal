@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import jobs from "../data/jobs";
 import "./Application.css";
 
@@ -14,18 +14,71 @@ function Application() {
     coverLetter: "",
   });
 
+  const [phoneError, setPhoneError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  const validatePhone = (phone) => {
+    const digits = phone.replace(/\D/g, "");
+    return digits.length >= 7 && digits.length <= 15;
+  };
+
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    if (name === "phone" && phoneError) {
+      setPhoneError(
+        validatePhone(value) ? "" : "Please enter a valid phone number."
+      );
+    }
+  };
+
+  const handlePhoneBlur = () => {
+    if (formData.phone && !validatePhone(formData.phone)) {
+      setPhoneError("Please enter a valid phone number.");
+    } else {
+      setPhoneError("");
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setSubmitted(true);
+
+    if (!validatePhone(formData.phone)) {
+      setPhoneError("Please enter a valid phone number.");
+      return;
+    }
+
+    const application = {
+      ...formData,
+      jobId: job.id,
+      jobTitle: job.title,
+      company: job.company,
+      appliedAt: new Date().toISOString(),
+    };
+
+    try {
+      const existingApplications = JSON.parse(
+        localStorage.getItem("applications") || "[]"
+      );
+
+      if (!Array.isArray(existingApplications)) {
+        throw new Error("Invalid application data");
+      }
+
+      localStorage.setItem(
+        "applications",
+        JSON.stringify([...existingApplications, application])
+      );
+
+      setSubmitted(true);
+    } catch {
+      alert("Unable to save your application. Please try again.");
+    }
   };
 
   if (!job) {
@@ -35,55 +88,104 @@ function Application() {
   if (submitted) {
     return (
       <div className="application-success">
+        <div className="success-icon">✓</div>
         <h1>Application Submitted!</h1>
-        <p>Your application for {job.title} has been received.</p>
+        <p>
+          Your application for <strong>{job.title}</strong> at{" "}
+          <strong>{job.company}</strong> has been saved successfully.
+        </p>
+        <Link to="/jobs" className="success-back-btn">
+          Browse More Jobs
+        </Link>
       </div>
     );
   }
 
   return (
     <div className="application-page">
-      <h1>Apply for {job.title}</h1>
-      <p>{job.company}</p>
+      <Link to={`/jobs/${id}`} className="application-back-link">
+        ← Back to Job Details
+      </Link>
+
+      <div className="application-heading">
+        <span className="application-label">JOB APPLICATION</span>
+        <h1>Apply for {job.title}</h1>
+        <p>
+          {job.company} · {job.location}
+        </p>
+      </div>
 
       <form onSubmit={handleSubmit}>
-        <label>Full Name</label>
-        <input
-          type="text"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
+        <div className="form-group">
+          <label htmlFor="name">Full Name</label>
+          <input
+            id="name"
+            type="text"
+            name="name"
+            placeholder="Enter your full name"
+            value={formData.name}
+            onChange={handleChange}
+            minLength={2}
+            maxLength={60}
+            required
+          />
+        </div>
 
-        <label>Email Address</label>
-        <input
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+        <div className="form-group">
+          <label htmlFor="email">Email Address</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="example@email.com"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
 
-        <label>Phone Number</label>
-        <input
-          type="tel"
-          name="phone"
-          value={formData.phone}
-          onChange={handleChange}
-          required
-        />
+        <div className="form-group">
+          <label htmlFor="phone">Phone Number</label>
+          <input
+            id="phone"
+            type="tel"
+            name="phone"
+            placeholder="Enter your phone number"
+            value={formData.phone}
+            onChange={handleChange}
+            onBlur={handlePhoneBlur}
+            maxLength={20}
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "phone-error" : undefined}
+            required
+          />
 
-        <label>Cover Letter</label>
-        <textarea
-          name="coverLetter"
-          value={formData.coverLetter}
-          onChange={handleChange}
-          rows="5"
-          required
-        />
+          {phoneError && (
+            <span id="phone-error" className="field-error">
+              {phoneError}
+            </span>
+          )}
+        </div>
 
-        <button type="submit">Submit Application</button>
+        <div className="form-group">
+          <label htmlFor="coverLetter">Cover Letter</label>
+          <textarea
+            id="coverLetter"
+            name="coverLetter"
+            placeholder="Tell the employer why you are suitable for this position..."
+            value={formData.coverLetter}
+            onChange={handleChange}
+            rows={6}
+            minLength={30}
+            maxLength={2000}
+            required
+          />
+          <small>Minimum 30 characters.</small>
+        </div>
+
+        <button type="submit" className="application-submit-btn">
+          Submit Application →
+        </button>
       </form>
     </div>
   );
