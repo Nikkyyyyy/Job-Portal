@@ -185,7 +185,9 @@ function Application() {
             maxLength={2000}
             required
           />
-          <small>Minimum 30 characters.</small>
+          <small className="cover-letter-counter">
+            {formData.coverLetter.length}/2000 characters (Minimum 30)
+          </small>
         </div>
 
         <button type="submit" className="application-submit-btn">

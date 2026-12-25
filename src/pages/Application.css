@@ -206,3 +206,8 @@
     padding: 35px 20px;
   }
 }
+.cover-letter-counter {
+  color: #64748b;
+  font-size: 12px;
+  text-align: right;
+}
