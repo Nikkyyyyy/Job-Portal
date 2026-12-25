@@ -16,6 +16,7 @@ function JobCard({
       <span className="job-category">{category}</span>
 
       <button
+        type="button"
         className={`save-job-btn ${isSaved ? "saved" : ""}`}
         onClick={() => onToggleSave(id)}
         aria-label={isSaved ? "Remove saved job" : "Save job"}
