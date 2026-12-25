@@ -1,12 +1,83 @@
-# React + Vite
+# Job Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive Job Portal web application built with React and Vite. The platform allows users to explore job opportunities, search and filter listings, view job details, save jobs, and submit applications.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Browse available job opportunities.
+- Search jobs by title and keywords.
+- Filter jobs by category.
+- Sort jobs by salary.
+- View detailed job descriptions.
+- Save and bookmark jobs.
+- View saved jobs on a separate page.
+- Apply for jobs through an application form.
+- Form validation and error messages.
+- Responsive design for desktop and mobile devices.
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- JavaScript
+- Vite
+- React Router DOM
+- CSS
+- Browser Local Storage
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Nikkyyyyy/Job-Portal.git
+```
+
+### 2. Navigate to the project folder
+
+```bash
+cd Job-Portal
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Open the local URL displayed in your terminal.
+
+## Project Structure
+
+```text
+Job-Portal/
+├── public/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── data/
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── index.css
+├── package.json
+└── README.md
+```
+
+## Future Improvements
+
+- Backend integration using Node.js and Express.
+- MongoDB database integration.
+- User authentication and authorization.
+- Job posting and management for employers.
+- Persistent job applications.
+
+## Author
+
+Nikky
+
+GitHub: https://github.com/Nikkyyyyy
