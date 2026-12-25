@@ -1,11 +1,36 @@
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import jobs from "../data/jobs";
 import "./JobDetails.css";
 
 function JobDetails() {
   const { id } = useParams();
-
   const job = jobs.find((job) => job.id === Number(id));
+
+  const [isSaved, setIsSaved] = useState(() => {
+    try {
+      const storedJobs = JSON.parse(localStorage.getItem("savedJobs") || "[]");
+      return Array.isArray(storedJobs) && storedJobs.includes(Number(id));
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleSaveJob = () => {
+    try {
+      const storedJobs = JSON.parse(localStorage.getItem("savedJobs") || "[]");
+      const savedJobs = Array.isArray(storedJobs) ? storedJobs : [];
+
+      const updatedJobs = isSaved
+        ? savedJobs.filter((jobId) => jobId !== Number(id))
+        : [...savedJobs, Number(id)];
+
+      localStorage.setItem("savedJobs", JSON.stringify(updatedJobs));
+      setIsSaved(!isSaved);
+    } catch {
+      alert("Unable to update saved jobs. Please try again.");
+    }
+  };
 
   if (!job) {
     return (
@@ -72,6 +97,13 @@ function JobDetails() {
         <aside className="apply-sidebar">
           <h2>Interested in this job?</h2>
           <p>Take the next step in your career and apply today.</p>
+
+          <button
+            className={`details-save-btn ${isSaved ? "saved" : ""}`}
+            onClick={toggleSaveJob}
+          >
+            {isSaved ? "♥ Remove Saved Job" : "♡ Save Job"}
+          </button>
 
           <Link to={`/jobs/${id}/apply`} className="details-apply-btn">
             Apply Now

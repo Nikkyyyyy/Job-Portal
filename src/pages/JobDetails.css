@@ -216,3 +216,31 @@
     gap: 12px;
   }
 }
+
+.details-save-btn {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  color: #2563eb;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.details-save-btn:hover {
+  background: #eff6ff;
+}
+
+.details-save-btn.saved {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.details-save-btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
