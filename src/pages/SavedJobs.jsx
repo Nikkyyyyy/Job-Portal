@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import JobCard from "../components/JobCard";
 import jobs from "../data/jobs";
 import "./SavedJobs.css";
@@ -7,7 +8,6 @@ function SavedJobs() {
   const [savedJobs, setSavedJobs] = useState(() => {
     try {
       const storedJobs = JSON.parse(localStorage.getItem("savedJobs") || "[]");
-
       return Array.isArray(storedJobs) ? storedJobs : [];
     } catch {
       return [];
@@ -50,6 +50,10 @@ function SavedJobs() {
         <div className="no-saved-jobs">
           <h2>No Saved Jobs Yet</h2>
           <p>Visit Find Jobs and bookmark jobs you are interested in.</p>
+
+          <Link to="/jobs" className="browse-jobs-button">
+            Browse Jobs
+          </Link>
         </div>
       )}
     </div>
