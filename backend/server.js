@@ -2,6 +2,8 @@ require("dotenv").config();
 
 const express = require("express");
 const healthRoutes = require("./routes/healthRoutes");
+const errorMiddleware = require("./middleware/errorMiddleware");
+const notFoundMiddleware = require("./middleware/notFoundMiddleware");
 
 const app = express();
 
@@ -16,6 +18,12 @@ app.get("/", (req, res) => {
 
 // API routes
 app.use("/api", healthRoutes);
+
+// Handle unknown routes
+app.use(notFoundMiddleware);
+
+// Handle errors
+app.use(errorMiddleware);
 
 // Start server
 app.listen(PORT, () => {
