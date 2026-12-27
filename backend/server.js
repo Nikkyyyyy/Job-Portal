@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 const healthRoutes = require("./routes/healthRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const notFoundMiddleware = require("./middleware/notFoundMiddleware");
+const jobRoutes = require("./routes/jobsRoutes");
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get("/", (req, res) => {
 
 // API routes
 app.use("/api", healthRoutes);
+app.use("/api", jobRoutes);
 
 // Handle unknown routes
 app.use(notFoundMiddleware);
