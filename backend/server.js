@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const connectDB = require("./config/db");
 const healthRoutes = require("./routes/healthRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const notFoundMiddleware = require("./middleware/notFoundMiddleware");
@@ -25,7 +26,13 @@ app.use(notFoundMiddleware);
 // Handle errors
 app.use(errorMiddleware);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+// Connect to database before starting server
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+};
+
+startServer();
