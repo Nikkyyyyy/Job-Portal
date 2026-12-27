@@ -66,6 +66,22 @@ router.post("/jobs", async (req, res, next) => {
     const missingFields = requiredFields.filter(
       (field) => typeof req.body[field] !== "string" || !req.body[field].trim()
     );
+    const arrayFields = ["responsibilities", "skills"];
+
+    for (const field of arrayFields) {
+      if (
+        req.body[field] !== undefined &&
+        (!Array.isArray(req.body[field]) ||
+          !req.body[field].every(
+            (item) => typeof item === "string" && item.trim()
+          ))
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} must be an array of non-empty strings`,
+        });
+      }
+    }
 
     if (missingFields.length > 0) {
       return res.status(400).json({
@@ -136,7 +152,70 @@ router.put("/jobs/:id", async (req, res, next) => {
       });
     }
 
-    const job = await Job.findByIdAndUpdate(id, req.body, {
+    const allowedFields = [
+      "title",
+      "company",
+      "location",
+      "salary",
+      "category",
+      "description",
+      "responsibilities",
+      "skills",
+    ];
+
+    const updates = {};
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+    const arrayFields = ["responsibilities", "skills"];
+
+    for (const field of arrayFields) {
+      if (
+        updates[field] !== undefined &&
+        (!Array.isArray(updates[field]) ||
+          !updates[field].every(
+            (item) => typeof item === "string" && item.trim()
+          ))
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} must be an array of non-empty strings`,
+        });
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide at least one valid field to update",
+      });
+    }
+
+    const requiredFields = [
+      "title",
+      "company",
+      "location",
+      "salary",
+      "category",
+      "description",
+    ];
+
+    for (const field of requiredFields) {
+      if (
+        updates[field] !== undefined &&
+        (typeof updates[field] !== "string" || !updates[field].trim())
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} cannot be empty`,
+        });
+      }
+    }
+
+    const job = await Job.findByIdAndUpdate(id, updates, {
       new: true,
       runValidators: true,
     });
