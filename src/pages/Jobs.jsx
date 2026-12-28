@@ -1,17 +1,43 @@
+import { useEffect, useState } from "react";
 import "./Jobs.css";
-import { useState } from "react";
 import JobCard from "../components/JobCard";
-import jobs from "../data/jobs";
+import { getJobs } from "../services/jobService";
 
 function Jobs() {
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sortBy, setSortBy] = useState("recent");
 
   const [savedJobs, setSavedJobs] = useState(() => {
-    const storedJobs = localStorage.getItem("savedJobs");
-    return storedJobs ? JSON.parse(storedJobs) : [];
+    try {
+      const storedJobs = JSON.parse(localStorage.getItem("savedJobs") || "[]");
+      return Array.isArray(storedJobs) ? storedJobs : [];
+    } catch {
+      return [];
+    }
   });
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getJobs();
+        setJobs(data);
+      } catch (err) {
+        setError(err.message || "Unable to load jobs.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchJobs();
+  }, []);
 
   const toggleSaveJob = (id) => {
     const updatedJobs = savedJobs.includes(id)
@@ -67,6 +93,24 @@ function Jobs() {
     setSortBy("recent");
   };
 
+  if (loading) {
+    return (
+      <div className="jobs-page">
+        <h2>Loading jobs...</h2>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="jobs-page">
+        <h2>Unable to Load Jobs</h2>
+        <p>{error}</p>
+        <button onClick={() => window.location.reload()}>Try Again</button>
+      </div>
+    );
+  }
+
   return (
     <div className="jobs-page">
       <h1>Find Your Next Job</h1>
@@ -110,7 +154,7 @@ function Jobs() {
 
         {(search || category !== "All" || sortBy !== "recent") && (
           <button className="clear-filters" onClick={clearFilters}>
-            Clear Filters ✕
+            Clear Filters
           </button>
         )}
       </div>
@@ -119,14 +163,14 @@ function Jobs() {
         <div className="jobs-container">
           {sortedJobs.map((job) => (
             <JobCard
-              key={job.id}
-              id={job.id}
+              key={job._id}
+              id={job._id}
               title={job.title}
               company={job.company}
               location={job.location}
               salary={job.salary}
               category={job.category}
-              isSaved={savedJobs.includes(job.id)}
+              isSaved={savedJobs.includes(job._id)}
               onToggleSave={toggleSaveJob}
             />
           ))}

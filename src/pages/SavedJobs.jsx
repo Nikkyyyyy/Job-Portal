@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import JobCard from "../components/JobCard";
-import jobs from "../data/jobs";
+import { getJobs } from "../services/jobService";
 import "./SavedJobs.css";
 
 function SavedJobs() {
+  const [jobs, setJobs] = useState([]);
   const [savedJobs, setSavedJobs] = useState(() => {
     try {
       const storedJobs = JSON.parse(localStorage.getItem("savedJobs") || "[]");
@@ -14,7 +15,35 @@ function SavedJobs() {
     }
   });
 
-  const savedJobList = jobs.filter((job) => savedJobs.includes(job.id));
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getJobs();
+        setJobs(data);
+
+        // Remove outdated IDs from the old static job data.
+        const validIds = data.map((job) => job._id);
+        const updatedSavedJobs = savedJobs.filter((id) =>
+          validIds.includes(id)
+        );
+
+        setSavedJobs(updatedSavedJobs);
+        localStorage.setItem("savedJobs", JSON.stringify(updatedSavedJobs));
+      } catch (err) {
+        setError(err.message || "Unable to load saved jobs.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchJobs();
+  }, []);
 
   const removeSavedJob = (id) => {
     const updatedJobs = savedJobs.filter((jobId) => jobId !== id);
@@ -22,6 +51,26 @@ function SavedJobs() {
     setSavedJobs(updatedJobs);
     localStorage.setItem("savedJobs", JSON.stringify(updatedJobs));
   };
+
+  const savedJobList = jobs.filter((job) => savedJobs.includes(job._id));
+
+  if (loading) {
+    return (
+      <div className="saved-jobs-page">
+        <h2>Loading saved jobs...</h2>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="saved-jobs-page">
+        <h2>Unable to Load Saved Jobs</h2>
+        <p>{error}</p>
+        <button onClick={() => window.location.reload()}>Try Again</button>
+      </div>
+    );
+  }
 
   return (
     <div className="saved-jobs-page">
@@ -34,8 +83,8 @@ function SavedJobs() {
         <div className="jobs-container">
           {savedJobList.map((job) => (
             <JobCard
-              key={job.id}
-              id={job.id}
+              key={job._id}
+              id={job._id}
               title={job.title}
               company={job.company}
               location={job.location}

@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import jobs from "../data/jobs";
+import { getJobById } from "../services/jobService";
 import "./Application.css";
 
 function Application() {
   const { id } = useParams();
-  const job = jobs.find((job) => job.id === Number(id));
+
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -16,6 +19,24 @@ function Application() {
 
   const [phoneError, setPhoneError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const fetchJob = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getJobById(id);
+        setJob(data);
+      } catch (err) {
+        setError(err.message || "Unable to load job details.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchJob();
+  }, [id]);
 
   const validatePhone = (phone) => {
     const digits = phone.replace(/\D/g, "");
@@ -55,7 +76,7 @@ function Application() {
 
     const application = {
       ...formData,
-      jobId: job.id,
+      jobId: job._id,
       jobTitle: job.title,
       company: job.company,
       appliedAt: new Date().toISOString(),
@@ -81,10 +102,19 @@ function Application() {
     }
   };
 
-  if (!job) {
+  if (loading) {
     return (
       <div className="application-page">
-        <h2>Job not found!</h2>
+        <h2>Loading job details...</h2>
+      </div>
+    );
+  }
+
+  if (error || !job) {
+    return (
+      <div className="application-page">
+        <h2>Unable to Load Job</h2>
+        <p>{error || "Job not found."}</p>
         <Link to="/jobs">Browse Jobs</Link>
       </div>
     );
