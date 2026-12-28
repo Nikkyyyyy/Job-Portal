@@ -7,7 +7,7 @@ const router = express.Router();
 // Get all jobs
 router.get("/jobs", async (req, res, next) => {
   try {
-    const jobs = await Job.find();
+    const jobs = await Job.find().sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,

@@ -27,7 +27,7 @@ function FeaturedJobs() {
         const data = await getJobs();
 
         // Display only the latest three jobs.
-        setJobs(data.slice(-3).reverse());
+        setJobs(data.slice(0, 3));
       } catch (err) {
         setError(err.message || "Unable to load featured jobs.");
       } finally {
