@@ -7,10 +7,12 @@ const healthRoutes = require("./routes/healthRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const notFoundMiddleware = require("./middleware/notFoundMiddleware");
 const jobRoutes = require("./routes/jobsRoutes");
+const applicationRoutes = require("./routes/applicationRoutes");
 
 const app = express();
 
 const PORT = process.env.PORT || 5000;
+
 app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
@@ -22,6 +24,7 @@ app.get("/", (req, res) => {
 // API routes
 app.use("/api", healthRoutes);
 app.use("/api", jobRoutes);
+app.use("/api", applicationRoutes);
 
 // Handle unknown routes
 app.use(notFoundMiddleware);
