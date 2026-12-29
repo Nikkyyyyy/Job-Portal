@@ -13,8 +13,14 @@ function AdminApplications() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
+  const itemsPerPage = 5;
   const statuses = ["Submitted", "Reviewed", "Shortlisted", "Rejected"];
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter]);
 
   async function loadApplications(key = adminKey) {
     try {
@@ -40,6 +46,7 @@ function AdminApplications() {
   async function handleStatusChange(id, status) {
     try {
       setError("");
+
       const data = await updateApplicationStatus(id, status, adminKey);
 
       setApplications((previous) =>
@@ -69,6 +76,22 @@ function AdminApplications() {
       return matchesSearch && matchesStatus;
     });
   }, [applications, search, statusFilter]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredApplications.length / itemsPerPage)
+  );
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const paginatedApplications = filteredApplications.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   if (!authenticated) {
     return (
@@ -109,6 +132,9 @@ function AdminApplications() {
             setAuthenticated(false);
             setAdminKey("");
             setApplications([]);
+            setSearch("");
+            setStatusFilter("All");
+            setCurrentPage(1);
           }}
         >
           Logout
@@ -178,51 +204,73 @@ function AdminApplications() {
       ) : filteredApplications.length === 0 ? (
         <p className="admin-empty">No applications found.</p>
       ) : (
-        <div className="applications-list">
-          {filteredApplications.map((application) => (
-            <article className="application-card" key={application._id}>
-              <div className="application-card-header">
-                <div>
-                  <h2>{application.name}</h2>
+        <>
+          <div className="applications-list">
+            {paginatedApplications.map((application) => (
+              <article className="application-card" key={application._id}>
+                <div className="application-card-header">
+                  <div>
+                    <h2>{application.name}</h2>
+                    <p>
+                      {application.jobTitle} at {application.company}
+                    </p>
+                  </div>
+
+                  <select
+                    value={application.status}
+                    onChange={(event) =>
+                      handleStatusChange(application._id, event.target.value)
+                    }
+                  >
+                    {statuses.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="applicant-details">
                   <p>
-                    {application.jobTitle} at {application.company}
+                    <strong>Email:</strong> {application.email}
+                  </p>
+                  <p>
+                    <strong>Phone:</strong> {application.phone}
+                  </p>
+                  <p>
+                    <strong>Applied:</strong>{" "}
+                    {new Date(application.createdAt).toLocaleDateString()}
                   </p>
                 </div>
 
-                <select
-                  value={application.status}
-                  onChange={(event) =>
-                    handleStatusChange(application._id, event.target.value)
-                  }
-                >
-                  {statuses.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <div className="cover-letter">
+                  <strong>Cover Letter</strong>
+                  <p>{application.coverLetter}</p>
+                </div>
+              </article>
+            ))}
+          </div>
 
-              <div className="applicant-details">
-                <p>
-                  <strong>Email:</strong> {application.email}
-                </p>
-                <p>
-                  <strong>Phone:</strong> {application.phone}
-                </p>
-                <p>
-                  <strong>Applied:</strong>{" "}
-                  {new Date(application.createdAt).toLocaleDateString()}
-                </p>
-              </div>
+          <div className="admin-pagination">
+            <button
+              onClick={() => setCurrentPage((page) => page - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
 
-              <div className="cover-letter">
-                <strong>Cover Letter</strong>
-                <p>{application.coverLetter}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+            <span>
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              onClick={() => setCurrentPage((page) => page + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
+        </>
       )}
     </main>
   );
