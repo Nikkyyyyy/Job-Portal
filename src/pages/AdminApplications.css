@@ -259,3 +259,37 @@
   color: #485365;
   font-size: 14px;
 }
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-export {
+  background: #16a34a;
+  color: white;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.admin-export:hover {
+  background: #15803d;
+}
+
+.admin-export:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-header {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 500px) {
+  .admin-header-actions {
+    width: 100%;
+  }
+}

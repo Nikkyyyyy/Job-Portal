@@ -59,6 +59,59 @@ function AdminApplications() {
     }
   }
 
+  function exportApplicationsCSV() {
+    const headers = [
+      "Applicant Name",
+      "Email",
+      "Phone",
+      "Job Title",
+      "Company",
+      "Status",
+      "Applied Date",
+    ];
+
+    const escapeCSV = (value) => {
+      let safeValue = String(value ?? "");
+
+      // Prevent spreadsheet formula injection
+      if (/^[=+\-@\t\r]/.test(safeValue)) {
+        safeValue = "'" + safeValue;
+      }
+
+      return `"${safeValue.replace(/"/g, '""')}"`;
+    };
+
+    const rows = filteredApplications.map((app) => [
+      app.name,
+      app.email,
+      app.phone,
+      app.jobTitle,
+      app.company,
+      app.status,
+      new Date(app.createdAt).toLocaleDateString(),
+    ]);
+
+    const csvContent = [
+      headers.map(escapeCSV).join(","),
+      ...rows.map((row) => row.map(escapeCSV).join(",")),
+    ].join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "job-applications.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  }
+
   const filteredApplications = useMemo(() => {
     return applications.filter((application) => {
       const searchText = search.toLowerCase();
@@ -126,19 +179,29 @@ function AdminApplications() {
           <p>Manage and review submitted job applications.</p>
         </div>
 
-        <button
-          className="admin-logout"
-          onClick={() => {
-            setAuthenticated(false);
-            setAdminKey("");
-            setApplications([]);
-            setSearch("");
-            setStatusFilter("All");
-            setCurrentPage(1);
-          }}
-        >
-          Logout
-        </button>
+        <div className="admin-header-actions">
+          <button
+            className="admin-export"
+            onClick={exportApplicationsCSV}
+            disabled={filteredApplications.length === 0}
+          >
+            Export CSV
+          </button>
+
+          <button
+            className="admin-logout"
+            onClick={() => {
+              setAuthenticated(false);
+              setAdminKey("");
+              setApplications([]);
+              setSearch("");
+              setStatusFilter("All");
+              setCurrentPage(1);
+            }}
+          >
+            Logout
+          </button>
+        </div>
       </div>
 
       <div className="admin-stats">
