@@ -1,0 +1,215 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  getApplications,
+  updateApplicationStatus,
+} from "../services/applicationService";
+import "./AdminApplications.css";
+
+function AdminApplications() {
+  const [adminKey, setAdminKey] = useState("");
+  const [authenticated, setAuthenticated] = useState(false);
+  const [applications, setApplications] = useState([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const statuses = ["Submitted", "Reviewed", "Shortlisted", "Rejected"];
+
+  async function loadApplications(key = adminKey) {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getApplications(key);
+      setApplications(data.applications);
+      setAuthenticated(true);
+    } catch (err) {
+      setError(err.message || "Unable to load applications.");
+      setAuthenticated(false);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    await loadApplications(adminKey);
+  }
+
+  async function handleStatusChange(id, status) {
+    try {
+      setError("");
+      const data = await updateApplicationStatus(id, status, adminKey);
+
+      setApplications((previous) =>
+        previous.map((application) =>
+          application._id === id ? data.application : application
+        )
+      );
+    } catch (err) {
+      setError(err.message || "Unable to update application status.");
+    }
+  }
+
+  const filteredApplications = useMemo(() => {
+    return applications.filter((application) => {
+      const searchText = search.toLowerCase();
+
+      const matchesSearch = [
+        application.name,
+        application.email,
+        application.jobTitle,
+        application.company,
+      ].some((value) => value?.toLowerCase().includes(searchText));
+
+      const matchesStatus =
+        statusFilter === "All" || application.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [applications, search, statusFilter]);
+
+  if (!authenticated) {
+    return (
+      <div className="admin-login-page">
+        <form className="admin-login-card" onSubmit={handleLogin}>
+          <h1>Admin Dashboard</h1>
+          <p>Enter your admin key to view applications.</p>
+
+          <input
+            type="password"
+            placeholder="Enter admin key"
+            value={adminKey}
+            onChange={(event) => setAdminKey(event.target.value)}
+            required
+          />
+
+          <button type="submit" disabled={loading}>
+            {loading ? "Checking..." : "Access Dashboard"}
+          </button>
+
+          {error && <p className="admin-error">{error}</p>}
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <main className="admin-page">
+      <div className="admin-header">
+        <div>
+          <h1>Applications Dashboard</h1>
+          <p>Manage and review submitted job applications.</p>
+        </div>
+
+        <button
+          className="admin-logout"
+          onClick={() => {
+            setAuthenticated(false);
+            setAdminKey("");
+            setApplications([]);
+          }}
+        >
+          Logout
+        </button>
+      </div>
+
+      <div className="admin-stats">
+        <div>
+          <span>Total Applications</span>
+          <strong>{applications.length}</strong>
+        </div>
+        <div>
+          <span>Shortlisted</span>
+          <strong>
+            {applications.filter((app) => app.status === "Shortlisted").length}
+          </strong>
+        </div>
+        <div>
+          <span>Rejected</span>
+          <strong>
+            {applications.filter((app) => app.status === "Rejected").length}
+          </strong>
+        </div>
+      </div>
+
+      <div className="admin-filters">
+        <input
+          type="search"
+          placeholder="Search applicant, email, job or company..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+
+        <select
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+        >
+          <option value="All">All statuses</option>
+          {statuses.map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {error && <p className="admin-error">{error}</p>}
+
+      {loading ? (
+        <p>Loading applications...</p>
+      ) : filteredApplications.length === 0 ? (
+        <p className="admin-empty">No applications found.</p>
+      ) : (
+        <div className="applications-list">
+          {filteredApplications.map((application) => (
+            <article className="application-card" key={application._id}>
+              <div className="application-card-header">
+                <div>
+                  <h2>{application.name}</h2>
+                  <p>
+                    {application.jobTitle} at {application.company}
+                  </p>
+                </div>
+
+                <select
+                  value={application.status}
+                  onChange={(event) =>
+                    handleStatusChange(application._id, event.target.value)
+                  }
+                >
+                  {statuses.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="applicant-details">
+                <p>
+                  <strong>Email:</strong> {application.email}
+                </p>
+                <p>
+                  <strong>Phone:</strong> {application.phone}
+                </p>
+                <p>
+                  <strong>Applied:</strong>{" "}
+                  {new Date(application.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+
+              <div className="cover-letter">
+                <strong>Cover Letter</strong>
+                <p>{application.coverLetter}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}
+
+export default AdminApplications;

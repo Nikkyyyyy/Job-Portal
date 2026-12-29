@@ -11,6 +11,7 @@ import Jobs from "./pages/Jobs";
 import JobDetails from "./pages/JobDetails";
 import Application from "./pages/Application";
 import SavedJobs from "./pages/SavedJobs";
+import AdminApplications from "./pages/AdminApplications";
 
 function Home() {
   return (
@@ -45,6 +46,7 @@ function App() {
         <Route path="/jobs/:id/apply" element={<Application />} />
         <Route path="/saved-jobs" element={<SavedJobs />} />
         <Route path="*" element={<NotFound />} />
+        <Route path="/admin/applications" element={<AdminApplications />} />
       </Routes>
 
       <Footer />
