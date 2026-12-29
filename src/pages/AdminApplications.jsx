@@ -120,12 +120,28 @@ function AdminApplications() {
           <span>Total Applications</span>
           <strong>{applications.length}</strong>
         </div>
+
+        <div>
+          <span>Submitted</span>
+          <strong>
+            {applications.filter((app) => app.status === "Submitted").length}
+          </strong>
+        </div>
+
+        <div>
+          <span>Reviewed</span>
+          <strong>
+            {applications.filter((app) => app.status === "Reviewed").length}
+          </strong>
+        </div>
+
         <div>
           <span>Shortlisted</span>
           <strong>
             {applications.filter((app) => app.status === "Shortlisted").length}
           </strong>
         </div>
+
         <div>
           <span>Rejected</span>
           <strong>
