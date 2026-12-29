@@ -181,6 +181,14 @@ function AdminApplications() {
 
         <div className="admin-header-actions">
           <button
+            className="admin-refresh"
+            onClick={() => loadApplications()}
+            disabled={loading}
+          >
+            {loading ? "Refreshing..." : "↻ Refresh"}
+          </button>
+
+          <button
             className="admin-export"
             onClick={exportApplicationsCSV}
             disabled={filteredApplications.length === 0}

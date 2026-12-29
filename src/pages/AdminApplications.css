@@ -293,3 +293,21 @@
     width: 100%;
   }
 }
+
+.admin-refresh {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.admin-refresh:hover {
+  background: #1d4ed8;
+}
+
+.admin-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
