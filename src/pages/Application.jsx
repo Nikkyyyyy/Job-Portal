@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getJobById } from "../services/jobService";
+import { submitApplication } from "../services/applicationService";
 import "./Application.css";
 
 function Application() {
@@ -9,6 +10,8 @@ function Application() {
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -56,6 +59,10 @@ function Application() {
         validatePhone(value) ? "" : "Please enter a valid phone number."
       );
     }
+
+    if (submitError) {
+      setSubmitError("");
+    }
   };
 
   const handlePhoneBlur = () => {
@@ -66,39 +73,30 @@ function Application() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError("");
 
     if (!validatePhone(formData.phone)) {
       setPhoneError("Please enter a valid phone number.");
       return;
     }
 
-    const application = {
-      ...formData,
-      jobId: job._id,
-      jobTitle: job.title,
-      company: job.company,
-      appliedAt: new Date().toISOString(),
-    };
-
     try {
-      const existingApplications = JSON.parse(
-        localStorage.getItem("applications") || "[]"
-      );
+      setSubmitting(true);
 
-      if (!Array.isArray(existingApplications)) {
-        throw new Error("Invalid application data");
-      }
-
-      localStorage.setItem(
-        "applications",
-        JSON.stringify([...existingApplications, application])
-      );
+      await submitApplication({
+        ...formData,
+        jobId: job._id,
+      });
 
       setSubmitted(true);
-    } catch {
-      alert("Unable to save your application. Please try again.");
+    } catch (err) {
+      setSubmitError(
+        err.message || "Unable to submit your application. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -220,8 +218,18 @@ function Application() {
           </small>
         </div>
 
-        <button type="submit" className="application-submit-btn">
-          Submit Application →
+        {submitError && (
+          <p className="field-error" role="alert">
+            {submitError}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className="application-submit-btn"
+          disabled={submitting}
+        >
+          {submitting ? "Submitting..." : "Submit Application →"}
         </button>
       </form>
     </div>
