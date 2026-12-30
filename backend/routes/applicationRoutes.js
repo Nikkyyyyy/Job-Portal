@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const Application = require("../models/Application");
 const Job = require("../models/Job");
 const adminAuth = require("../middleware/adminAuth");
-
+const adminRateLimit = require("../middleware/adminRateLimit");
 const router = express.Router();
 
 // Submit a job application (public)
@@ -62,68 +62,78 @@ router.post("/applications", async (req, res, next) => {
 });
 
 // Get all applications (admin only)
-router.get("/applications", adminAuth, async (req, res, next) => {
-  try {
-    const applications = await Application.find().sort({ createdAt: -1 });
+router.get(
+  "/applications",
+  adminRateLimit,
+  adminAuth,
+  async (req, res, next) => {
+    try {
+      const applications = await Application.find().sort({ createdAt: -1 });
 
-    return res.status(200).json({
-      success: true,
-      count: applications.length,
-      applications,
-    });
-  } catch (error) {
-    next(error);
+      return res.status(200).json({
+        success: true,
+        count: applications.length,
+        applications,
+      });
+    } catch (error) {
+      next(error);
+    }
   }
-});
+);
 
 // Update application status (admin only)
-router.patch("/applications/:id/status", adminAuth, async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
+router.patch(
+  "/applications/:id/status",
+  adminRateLimit,
+  adminAuth,
+  async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
 
-    const allowedStatuses = [
-      "Submitted",
-      "Reviewed",
-      "Shortlisted",
-      "Rejected",
-    ];
+      const allowedStatuses = [
+        "Submitted",
+        "Reviewed",
+        "Shortlisted",
+        "Rejected",
+      ];
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid application ID.",
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid application ID.",
+        });
+      }
+
+      if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid application status.",
+        });
+      }
+
+      const application = await Application.findByIdAndUpdate(
+        id,
+        { status },
+        { new: true, runValidators: true }
+      );
+
+      if (!application) {
+        return res.status(404).json({
+          success: false,
+          message: "Application not found.",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Application status updated successfully.",
+        application,
       });
+    } catch (error) {
+      next(error);
     }
-
-    if (!allowedStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid application status.",
-      });
-    }
-
-    const application = await Application.findByIdAndUpdate(
-      id,
-      { status },
-      { new: true, runValidators: true }
-    );
-
-    if (!application) {
-      return res.status(404).json({
-        success: false,
-        message: "Application not found.",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Application status updated successfully.",
-      application,
-    });
-  } catch (error) {
-    next(error);
   }
-});
+);
 
 module.exports = router;
