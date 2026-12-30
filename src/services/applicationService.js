@@ -19,9 +19,22 @@ export const submitApplication = async (applicationData) => {
   return data;
 };
 
-// Get all applications (admin only)
-export const getApplications = async (adminKey) => {
-  const response = await fetch(API_URL, {
+// Get applications with backend pagination and filtering
+export const getApplications = async (
+  adminKey,
+  { page = 1, limit = 5, search = "", status = "All" } = {}
+) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    search,
+  });
+
+  if (status !== "All") {
+    params.set("status", status);
+  }
+
+  const response = await fetch(`${API_URL}?${params.toString()}`, {
     headers: {
       "x-admin-key": adminKey,
     },

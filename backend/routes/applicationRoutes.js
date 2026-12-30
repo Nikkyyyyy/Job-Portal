@@ -4,6 +4,7 @@ const Application = require("../models/Application");
 const Job = require("../models/Job");
 const adminAuth = require("../middleware/adminAuth");
 const adminRateLimit = require("../middleware/adminRateLimit");
+
 const router = express.Router();
 
 // Submit a job application (public)
@@ -61,18 +62,91 @@ router.post("/applications", async (req, res, next) => {
   }
 });
 
-// Get all applications (admin only)
+// Get applications with backend pagination and filtering (admin only)
 router.get(
   "/applications",
   adminRateLimit,
   adminAuth,
   async (req, res, next) => {
     try {
-      const applications = await Application.find().sort({ createdAt: -1 });
+      const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const limit = Math.min(
+        100,
+        Math.max(1, parseInt(req.query.limit, 10) || 5)
+      );
+
+      const { search = "", status } = req.query;
+
+      const filter = {};
+
+      if (status && status !== "All") {
+        const allowedStatuses = [
+          "Submitted",
+          "Reviewed",
+          "Shortlisted",
+          "Rejected",
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid application status.",
+          });
+        }
+
+        filter.status = status;
+      }
+
+      if (search.trim()) {
+        const escapedSearch = search
+          .trim()
+          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        const searchRegex = new RegExp(escapedSearch, "i");
+
+        filter.$or = [
+          { name: searchRegex },
+          { email: searchRegex },
+          { jobTitle: searchRegex },
+          { company: searchRegex },
+        ];
+      }
+
+      // Get global dashboard statistics and filtered total
+      const [
+        totalApplications,
+        totalSubmitted,
+        totalReviewed,
+        totalShortlisted,
+        totalRejected,
+      ] = await Promise.all([
+        Application.countDocuments(filter),
+        Application.countDocuments({ status: "Submitted" }),
+        Application.countDocuments({ status: "Reviewed" }),
+        Application.countDocuments({ status: "Shortlisted" }),
+        Application.countDocuments({ status: "Rejected" }),
+      ]);
+
+      // Get only the applications required for the current page
+      const applications = await Application.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit);
 
       return res.status(200).json({
         success: true,
         count: applications.length,
+        totalApplications,
+        currentPage: page,
+        totalPages: Math.ceil(totalApplications / limit),
+
+        statusCounts: {
+          Submitted: totalSubmitted,
+          Reviewed: totalReviewed,
+          Shortlisted: totalShortlisted,
+          Rejected: totalRejected,
+        },
+
         applications,
       });
     } catch (error) {

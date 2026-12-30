@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   getApplications,
   updateApplicationStatus,
@@ -12,23 +12,50 @@ function AdminApplications() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [statusCounts, setStatusCounts] = useState({
+    Submitted: 0,
+    Reviewed: 0,
+    Shortlisted: 0,
+    Rejected: 0,
+  });
 
   const itemsPerPage = 5;
   const statuses = ["Submitted", "Reviewed", "Shortlisted", "Rejected"];
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, statusFilter]);
-
-  async function loadApplications(key = adminKey) {
+  // Load applications from the backend
+  async function loadApplications(
+    key = adminKey,
+    page = currentPage,
+    searchValue = search,
+    statusValue = statusFilter
+  ) {
     try {
       setLoading(true);
       setError("");
 
-      const data = await getApplications(key);
-      setApplications(data.applications);
+      const data = await getApplications(key, {
+        page,
+        limit: itemsPerPage,
+        search: searchValue,
+        status: statusValue,
+      });
+
+      setApplications(data.applications || []);
+      setCurrentPage(data.currentPage);
+      setTotalPages(data.totalPages || 1);
+      setStatusCounts(
+        data.statusCounts || {
+          Submitted: 0,
+          Reviewed: 0,
+          Shortlisted: 0,
+          Rejected: 0,
+        }
+      );
+
       setAuthenticated(true);
     } catch (err) {
       setError(err.message || "Unable to load applications.");
@@ -38,112 +65,130 @@ function AdminApplications() {
     }
   }
 
+  // Login triggers the first backend request
   async function handleLogin(event) {
     event.preventDefault();
-    await loadApplications(adminKey);
+    await loadApplications(adminKey, 1, search, statusFilter);
   }
 
+  // Search and status filtering happen on the backend
+  useEffect(() => {
+    if (!authenticated) return;
+
+    const timeout = setTimeout(() => {
+      loadApplications(adminKey, 1, search, statusFilter);
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [search, statusFilter, authenticated, adminKey]);
+
+  // Change application status
   async function handleStatusChange(id, status) {
     try {
       setError("");
 
-      const data = await updateApplicationStatus(id, status, adminKey);
+      await updateApplicationStatus(id, status, adminKey);
 
-      setApplications((previous) =>
-        previous.map((application) =>
-          application._id === id ? data.application : application
-        )
-      );
+      // Reload the current page and updated statistics
+      await loadApplications(adminKey, currentPage, search, statusFilter);
     } catch (err) {
       setError(err.message || "Unable to update application status.");
     }
   }
 
-  function exportApplicationsCSV() {
-    const headers = [
-      "Applicant Name",
-      "Email",
-      "Phone",
-      "Job Title",
-      "Company",
-      "Status",
-      "Applied Date",
-    ];
-
-    const escapeCSV = (value) => {
-      let safeValue = String(value ?? "");
-
-      // Prevent spreadsheet formula injection
-      if (/^[=+\-@\t\r]/.test(safeValue)) {
-        safeValue = "'" + safeValue;
-      }
-
-      return `"${safeValue.replace(/"/g, '""')}"`;
-    };
-
-    const rows = filteredApplications.map((app) => [
-      app.name,
-      app.email,
-      app.phone,
-      app.jobTitle,
-      app.company,
-      app.status,
-      new Date(app.createdAt).toLocaleDateString(),
-    ]);
-
-    const csvContent = [
-      headers.map(escapeCSV).join(","),
-      ...rows.map((row) => row.map(escapeCSV).join(",")),
-    ].join("\r\n");
-
-    const blob = new Blob(["\uFEFF" + csvContent], {
-      type: "text/csv;charset=utf-8;",
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "job-applications.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
+  // Load the selected backend page
+  function handlePageChange(page) {
+    loadApplications(adminKey, page, search, statusFilter);
   }
 
-  const filteredApplications = useMemo(() => {
-    return applications.filter((application) => {
-      const searchText = search.toLowerCase();
+  // Export every matching application, not just the current page
+  async function exportApplicationsCSV() {
+    try {
+      setExporting(true);
+      setError("");
 
-      const matchesSearch = [
-        application.name,
-        application.email,
-        application.jobTitle,
-        application.company,
-      ].some((value) => value?.toLowerCase().includes(searchText));
+      const allApplications = [];
 
-      const matchesStatus =
-        statusFilter === "All" || application.status === statusFilter;
+      const firstPage = await getApplications(adminKey, {
+        page: 1,
+        limit: 100,
+        search,
+        status: statusFilter,
+      });
 
-      return matchesSearch && matchesStatus;
-    });
-  }, [applications, search, statusFilter]);
+      allApplications.push(...firstPage.applications);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredApplications.length / itemsPerPage)
-  );
+      for (let page = 2; page <= firstPage.totalPages; page++) {
+        const data = await getApplications(adminKey, {
+          page,
+          limit: 100,
+          search,
+          status: statusFilter,
+        });
 
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
+        allApplications.push(...data.applications);
+      }
+
+      const headers = [
+        "Applicant Name",
+        "Email",
+        "Phone",
+        "Job Title",
+        "Company",
+        "Status",
+        "Applied Date",
+      ];
+
+      const escapeCSV = (value) => {
+        let safeValue = String(value ?? "");
+
+        // Prevent spreadsheet formula injection
+        if (/^[=+\-@\t\r]/.test(safeValue)) {
+          safeValue = "'" + safeValue;
+        }
+
+        return `"${safeValue.replace(/"/g, '""')}"`;
+      };
+
+      const rows = allApplications.map((app) => [
+        app.name,
+        app.email,
+        app.phone,
+        app.jobTitle,
+        app.company,
+        app.status,
+        new Date(app.createdAt).toLocaleDateString(),
+      ]);
+
+      const csvContent = [
+        headers.map(escapeCSV).join(","),
+        ...rows.map((row) => row.map(escapeCSV).join(",")),
+      ].join("\r\n");
+
+      const blob = new Blob(["\uFEFF" + csvContent], {
+        type: "text/csv;charset=utf-8;",
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "job-applications.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.message || "Unable to export applications.");
+    } finally {
+      setExporting(false);
     }
-  }, [currentPage, totalPages]);
+  }
 
-  const paginatedApplications = filteredApplications.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+  const totalApplications = Object.values(statusCounts).reduce(
+    (total, count) => total + count,
+    0
   );
 
   if (!authenticated) {
@@ -182,7 +227,9 @@ function AdminApplications() {
         <div className="admin-header-actions">
           <button
             className="admin-refresh"
-            onClick={() => loadApplications()}
+            onClick={() =>
+              loadApplications(adminKey, currentPage, search, statusFilter)
+            }
             disabled={loading}
           >
             {loading ? "Refreshing..." : "↻ Refresh"}
@@ -191,9 +238,9 @@ function AdminApplications() {
           <button
             className="admin-export"
             onClick={exportApplicationsCSV}
-            disabled={filteredApplications.length === 0}
+            disabled={exporting || totalApplications === 0}
           >
-            Export CSV
+            {exporting ? "Exporting..." : "Export CSV"}
           </button>
 
           <button
@@ -205,6 +252,14 @@ function AdminApplications() {
               setSearch("");
               setStatusFilter("All");
               setCurrentPage(1);
+              setTotalPages(1);
+              setStatusCounts({
+                Submitted: 0,
+                Reviewed: 0,
+                Shortlisted: 0,
+                Rejected: 0,
+              });
+              setError("");
             }}
           >
             Logout
@@ -215,35 +270,27 @@ function AdminApplications() {
       <div className="admin-stats">
         <div>
           <span>Total Applications</span>
-          <strong>{applications.length}</strong>
+          <strong>{totalApplications}</strong>
         </div>
 
         <div>
           <span>Submitted</span>
-          <strong>
-            {applications.filter((app) => app.status === "Submitted").length}
-          </strong>
+          <strong>{statusCounts.Submitted}</strong>
         </div>
 
         <div>
           <span>Reviewed</span>
-          <strong>
-            {applications.filter((app) => app.status === "Reviewed").length}
-          </strong>
+          <strong>{statusCounts.Reviewed}</strong>
         </div>
 
         <div>
           <span>Shortlisted</span>
-          <strong>
-            {applications.filter((app) => app.status === "Shortlisted").length}
-          </strong>
+          <strong>{statusCounts.Shortlisted}</strong>
         </div>
 
         <div>
           <span>Rejected</span>
-          <strong>
-            {applications.filter((app) => app.status === "Rejected").length}
-          </strong>
+          <strong>{statusCounts.Rejected}</strong>
         </div>
       </div>
 
@@ -272,12 +319,12 @@ function AdminApplications() {
 
       {loading ? (
         <p>Loading applications...</p>
-      ) : filteredApplications.length === 0 ? (
+      ) : applications.length === 0 ? (
         <p className="admin-empty">No applications found.</p>
       ) : (
         <>
           <div className="applications-list">
-            {paginatedApplications.map((application) => (
+            {applications.map((application) => (
               <article className="application-card" key={application._id}>
                 <div className="application-card-header">
                   <div>
@@ -324,8 +371,8 @@ function AdminApplications() {
 
           <div className="admin-pagination">
             <button
-              onClick={() => setCurrentPage((page) => page - 1)}
-              disabled={currentPage === 1}
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1 || loading}
             >
               Previous
             </button>
@@ -335,8 +382,8 @@ function AdminApplications() {
             </span>
 
             <button
-              onClick={() => setCurrentPage((page) => page + 1)}
-              disabled={currentPage === totalPages}
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages || loading}
             >
               Next
             </button>
