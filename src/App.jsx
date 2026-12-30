@@ -45,8 +45,8 @@ function App() {
         <Route path="/jobs/:id" element={<JobDetails />} />
         <Route path="/jobs/:id/apply" element={<Application />} />
         <Route path="/saved-jobs" element={<SavedJobs />} />
-        <Route path="*" element={<NotFound />} />
         <Route path="/admin/applications" element={<AdminApplications />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
       <Footer />
