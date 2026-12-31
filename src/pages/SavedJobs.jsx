@@ -29,12 +29,15 @@ function SavedJobs() {
 
         // Remove outdated IDs from the old static job data.
         const validIds = data.map((job) => job._id);
-        const updatedSavedJobs = savedJobs.filter((id) =>
-          validIds.includes(id)
-        );
+        setSavedJobs((currentSavedJobs) => {
+  const updatedSavedJobs = currentSavedJobs.filter((id) =>
+    validIds.includes(id)
+  );
 
-        setSavedJobs(updatedSavedJobs);
-        localStorage.setItem("savedJobs", JSON.stringify(updatedSavedJobs));
+  localStorage.setItem("savedJobs", JSON.stringify(updatedSavedJobs));
+
+  return updatedSavedJobs;
+});
       } catch (err) {
         setError(err.message || "Unable to load saved jobs.");
       } finally {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   getApplications,
   updateApplicationStatus,
@@ -27,12 +27,12 @@ function AdminApplications() {
   const statuses = ["Submitted", "Reviewed", "Shortlisted", "Rejected"];
 
   // Load applications from the backend
-  async function loadApplications(
-    key = adminKey,
-    page = currentPage,
-    searchValue = search,
-    statusValue = statusFilter
-  ) {
+  const loadApplications = useCallback(async (
+  key,
+  page,
+  searchValue,
+  statusValue
+) => {
     try {
       setLoading(true);
       setError("");
@@ -60,10 +60,10 @@ function AdminApplications() {
     } catch (err) {
       setError(err.message || "Unable to load applications.");
       setAuthenticated(false);
-    } finally {
-      setLoading(false);
-    }
+      } finally {
+    setLoading(false);
   }
+}, []);
 
   // Login triggers the first backend request
   async function handleLogin(event) {
@@ -80,7 +80,7 @@ function AdminApplications() {
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [search, statusFilter, authenticated, adminKey]);
+  }, [search, statusFilter, authenticated, adminKey, loadApplications]);
 
   // Change application status
   async function handleStatusChange(id, status) {
