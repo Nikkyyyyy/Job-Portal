@@ -1,3 +1,4 @@
+
 const express = require("express");
 const mongoose = require("mongoose");
 const Application = require("../models/Application");
@@ -7,26 +8,101 @@ const adminRateLimit = require("../middleware/adminRateLimit");
 
 const router = express.Router();
 
+const allowedStatuses = [
+  "Submitted",
+  "Reviewed",
+  "Shortlisted",
+  "Rejected",
+];
+
 // Submit a job application (public)
 router.post("/applications", async (req, res, next) => {
   try {
-    const { jobId, name, email, phone, coverLetter } = req.body;
+    const { jobId, name, email, phone, coverLetter } = req.body || {};
 
-    if (!jobId || !name || !email || !phone || !coverLetter) {
+    // Validate required fields and data types
+    const fields = { name, email, phone, coverLetter };
+
+    for (const [field, value] of Object.entries(fields)) {
+      if (typeof value !== "string" || !value.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} is required and must be valid text.`,
+        });
+      }
+    }
+
+    if (typeof jobId !== "string" || !jobId.trim()) {
       return res.status(400).json({
         success: false,
-        message: "All application fields are required.",
+        message: "A valid job ID is required.",
       });
     }
 
-    if (!mongoose.Types.ObjectId.isValid(jobId)) {
+    // Normalize input values
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
+    const cleanCoverLetter = coverLetter.trim();
+    const cleanJobId = jobId.trim();
+
+    // Validate name
+    if (cleanName.length < 2 || cleanName.length > 60) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be between 2 and 60 characters.",
+      });
+    }
+
+    // Validate email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (
+      cleanEmail.length > 254 ||
+      !emailRegex.test(cleanEmail)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address.",
+      });
+    }
+
+    // Validate phone number
+    const phoneDigits = cleanPhone.replace(/\D/g, "");
+    const validPhoneFormat = /^[+\d\s().-]+$/.test(cleanPhone);
+
+    if (
+      !validPhoneFormat ||
+      phoneDigits.length < 7 ||
+      phoneDigits.length > 15
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Phone number must contain between 7 and 15 digits.",
+      });
+    }
+
+    // Validate cover letter
+    if (
+      cleanCoverLetter.length < 30 ||
+      cleanCoverLetter.length > 2000
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Cover letter must be between 30 and 2000 characters.",
+      });
+    }
+
+    // Validate job ID
+    if (!mongoose.Types.ObjectId.isValid(cleanJobId)) {
       return res.status(400).json({
         success: false,
         message: "Invalid job ID.",
       });
     }
 
-    const job = await Job.findById(jobId);
+    // Check whether the job exists
+    const job = await Job.findById(cleanJobId);
 
     if (!job) {
       return res.status(404).json({
@@ -35,14 +111,15 @@ router.post("/applications", async (req, res, next) => {
       });
     }
 
+    // Save application
     const application = await Application.create({
-      jobId,
+      jobId: cleanJobId,
       jobTitle: job.title,
       company: job.company,
-      name,
-      email,
-      phone,
-      coverLetter,
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      coverLetter: cleanCoverLetter,
     });
 
     return res.status(201).json({
@@ -51,6 +128,7 @@ router.post("/applications", async (req, res, next) => {
       application,
     });
   } catch (error) {
+    // Prevent duplicate applications for the same job and email
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
@@ -62,31 +140,33 @@ router.post("/applications", async (req, res, next) => {
   }
 });
 
-// Get applications with backend pagination and filtering (admin only)
+// Get applications with pagination and filtering (admin only)
 router.get(
   "/applications",
   adminRateLimit,
   adminAuth,
   async (req, res, next) => {
     try {
-      const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const page = Math.max(
+        1,
+        parseInt(req.query.page, 10) || 1
+      );
+
       const limit = Math.min(
         100,
         Math.max(1, parseInt(req.query.limit, 10) || 5)
       );
 
-      const { search = "", status } = req.query;
+      const { status } = req.query;
+      const search =
+        typeof req.query.search === "string"
+          ? req.query.search.trim()
+          : "";
 
       const filter = {};
 
+      // Filter by application status
       if (status && status !== "All") {
-        const allowedStatuses = [
-          "Submitted",
-          "Reviewed",
-          "Shortlisted",
-          "Rejected",
-        ];
-
         if (!allowedStatuses.includes(status)) {
           return res.status(400).json({
             success: false,
@@ -97,10 +177,12 @@ router.get(
         filter.status = status;
       }
 
-      if (search.trim()) {
-        const escapedSearch = search
-          .trim()
-          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      // Search applications
+      if (search) {
+        const escapedSearch = search.replace(
+          /[.*+?^${}()|[\]\\]/g,
+          "\\$&"
+        );
 
         const searchRegex = new RegExp(escapedSearch, "i");
 
@@ -112,7 +194,7 @@ router.get(
         ];
       }
 
-      // Get global dashboard statistics and filtered total
+      // Get application statistics
       const [
         totalApplications,
         totalSubmitted,
@@ -127,7 +209,7 @@ router.get(
         Application.countDocuments({ status: "Rejected" }),
       ]);
 
-      // Get only the applications required for the current page
+      // Get paginated applications
       const applications = await Application.find(filter)
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
@@ -139,14 +221,12 @@ router.get(
         totalApplications,
         currentPage: page,
         totalPages: Math.ceil(totalApplications / limit),
-
         statusCounts: {
           Submitted: totalSubmitted,
           Reviewed: totalReviewed,
           Shortlisted: totalShortlisted,
           Rejected: totalRejected,
         },
-
         applications,
       });
     } catch (error) {
@@ -163,15 +243,9 @@ router.patch(
   async (req, res, next) => {
     try {
       const { id } = req.params;
-      const { status } = req.body;
+      const { status } = req.body || {};
 
-      const allowedStatuses = [
-        "Submitted",
-        "Reviewed",
-        "Shortlisted",
-        "Rejected",
-      ];
-
+      // Validate application ID
       if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({
           success: false,
@@ -179,6 +253,7 @@ router.patch(
         });
       }
 
+      // Validate status
       if (!allowedStatuses.includes(status)) {
         return res.status(400).json({
           success: false,
@@ -186,6 +261,7 @@ router.patch(
         });
       }
 
+      // Update application
       const application = await Application.findByIdAndUpdate(
         id,
         { status },

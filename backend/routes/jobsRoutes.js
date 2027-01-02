@@ -1,10 +1,13 @@
+
 const express = require("express");
 const mongoose = require("mongoose");
 const Job = require("../models/Job");
+const adminAuth = require("../middleware/adminAuth");
+const adminRateLimit = require("../middleware/adminRateLimit");
 
 const router = express.Router();
 
-// Get all jobs
+// Get all jobs (public)
 router.get("/jobs", async (req, res, next) => {
   try {
     const jobs = await Job.find().sort({ createdAt: -1 });
@@ -19,12 +22,11 @@ router.get("/jobs", async (req, res, next) => {
   }
 });
 
-// Get a single job by ID
+// Get a single job by ID (public)
 router.get("/jobs/:id", async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    // Check whether the ID is valid
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
@@ -34,7 +36,6 @@ router.get("/jobs/:id", async (req, res, next) => {
 
     const job = await Job.findById(id);
 
-    // Check whether the job exists
     if (!job) {
       return res.status(404).json({
         success: false,
@@ -51,190 +52,210 @@ router.get("/jobs/:id", async (req, res, next) => {
   }
 });
 
-// Create a new job
-router.post("/jobs", async (req, res, next) => {
-  try {
-    const requiredFields = [
-      "title",
-      "company",
-      "location",
-      "salary",
-      "category",
-      "description",
-    ];
+// Create a new job (admin only)
+router.post(
+  "/jobs",
+  adminRateLimit,
+  adminAuth,
+  async (req, res, next) => {
+    try {
+      const requiredFields = [
+        "title",
+        "company",
+        "location",
+        "salary",
+        "category",
+        "description",
+      ];
 
-    const missingFields = requiredFields.filter(
-      (field) => typeof req.body[field] !== "string" || !req.body[field].trim()
-    );
-    const arrayFields = ["responsibilities", "skills"];
+      const missingFields = requiredFields.filter(
+        (field) =>
+          typeof req.body[field] !== "string" || !req.body[field].trim()
+      );
 
-    for (const field of arrayFields) {
-      if (
-        req.body[field] !== undefined &&
-        (!Array.isArray(req.body[field]) ||
-          !req.body[field].every(
-            (item) => typeof item === "string" && item.trim()
-          ))
-      ) {
+      const arrayFields = ["responsibilities", "skills"];
+
+      for (const field of arrayFields) {
+        if (
+          req.body[field] !== undefined &&
+          (!Array.isArray(req.body[field]) ||
+            !req.body[field].every(
+              (item) => typeof item === "string" && item.trim()
+            ))
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: `${field} must be an array of non-empty strings`,
+          });
+        }
+      }
+
+      if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: `${field} must be an array of non-empty strings`,
+          message: "Please provide all required fields",
+          missingFields,
         });
       }
-    }
 
-    if (missingFields.length > 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide all required fields",
-        missingFields,
+      const job = await Job.create({
+        title: req.body.title,
+        company: req.body.company,
+        location: req.body.location,
+        salary: req.body.salary,
+        category: req.body.category,
+        description: req.body.description,
+        responsibilities: req.body.responsibilities || [],
+        skills: req.body.skills || [],
       });
+
+      res.status(201).json({
+        success: true,
+        message: "Job created successfully",
+        job,
+      });
+    } catch (error) {
+      next(error);
     }
-
-    const job = await Job.create({
-      title: req.body.title,
-      company: req.body.company,
-      location: req.body.location,
-      salary: req.body.salary,
-      category: req.body.category,
-      description: req.body.description,
-      responsibilities: req.body.responsibilities || [],
-      skills: req.body.skills || [],
-    });
-
-    res.status(201).json({
-      success: true,
-      message: "Job created successfully",
-      job,
-    });
-  } catch (error) {
-    next(error);
   }
-});
-// Delete a job by ID
-router.delete("/jobs/:id", async (req, res, next) => {
-  try {
-    const { id } = req.params;
+);
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid job ID",
-      });
-    }
+// Delete a job by ID (admin only)
+router.delete(
+  "/jobs/:id",
+  adminRateLimit,
+  adminAuth,
+  async (req, res, next) => {
+    try {
+      const { id } = req.params;
 
-    const job = await Job.findByIdAndDelete(id);
-
-    if (!job) {
-      return res.status(404).json({
-        success: false,
-        message: "Job not found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Job deleted successfully",
-    });
-  } catch (error) {
-    next(error);
-  }
-});
-// Update a job by ID
-router.put("/jobs/:id", async (req, res, next) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid job ID",
-      });
-    }
-
-    const allowedFields = [
-      "title",
-      "company",
-      "location",
-      "salary",
-      "category",
-      "description",
-      "responsibilities",
-      "skills",
-    ];
-
-    const updates = {};
-
-    for (const field of allowedFields) {
-      if (req.body[field] !== undefined) {
-        updates[field] = req.body[field];
-      }
-    }
-    const arrayFields = ["responsibilities", "skills"];
-
-    for (const field of arrayFields) {
-      if (
-        updates[field] !== undefined &&
-        (!Array.isArray(updates[field]) ||
-          !updates[field].every(
-            (item) => typeof item === "string" && item.trim()
-          ))
-      ) {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({
           success: false,
-          message: `${field} must be an array of non-empty strings`,
+          message: "Invalid job ID",
         });
       }
-    }
 
-    if (Object.keys(updates).length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide at least one valid field to update",
+      const job = await Job.findByIdAndDelete(id);
+
+      if (!job) {
+        return res.status(404).json({
+          success: false,
+          message: "Job not found",
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: "Job deleted successfully",
       });
+    } catch (error) {
+      next(error);
     }
+  }
+);
 
-    const requiredFields = [
-      "title",
-      "company",
-      "location",
-      "salary",
-      "category",
-      "description",
-    ];
+// Update a job by ID (admin only)
+router.put(
+  "/jobs/:id",
+  adminRateLimit,
+  adminAuth,
+  async (req, res, next) => {
+    try {
+      const { id } = req.params;
 
-    for (const field of requiredFields) {
-      if (
-        updates[field] !== undefined &&
-        (typeof updates[field] !== "string" || !updates[field].trim())
-      ) {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({
           success: false,
-          message: `${field} cannot be empty`,
+          message: "Invalid job ID",
         });
       }
-    }
 
-    const job = await Job.findByIdAndUpdate(id, updates, {
-      new: true,
-      runValidators: true,
-    });
+      const allowedFields = [
+        "title",
+        "company",
+        "location",
+        "salary",
+        "category",
+        "description",
+        "responsibilities",
+        "skills",
+      ];
 
-    if (!job) {
-      return res.status(404).json({
-        success: false,
-        message: "Job not found",
+      const updates = {};
+
+      for (const field of allowedFields) {
+        if (req.body[field] !== undefined) {
+          updates[field] = req.body[field];
+        }
+      }
+
+      const arrayFields = ["responsibilities", "skills"];
+
+      for (const field of arrayFields) {
+        if (
+          updates[field] !== undefined &&
+          (!Array.isArray(updates[field]) ||
+            !updates[field].every(
+              (item) => typeof item === "string" && item.trim()
+            ))
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: `${field} must be an array of non-empty strings`,
+          });
+        }
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide at least one valid field to update",
+        });
+      }
+
+      const requiredFields = [
+        "title",
+        "company",
+        "location",
+        "salary",
+        "category",
+        "description",
+      ];
+
+      for (const field of requiredFields) {
+        if (
+          updates[field] !== undefined &&
+          (typeof updates[field] !== "string" || !updates[field].trim())
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: `${field} cannot be empty`,
+          });
+        }
+      }
+
+      const job = await Job.findByIdAndUpdate(id, updates, {
+        new: true,
+        runValidators: true,
       });
-    }
 
-    res.status(200).json({
-      success: true,
-      message: "Job updated successfully",
-      job,
-    });
-  } catch (error) {
-    next(error);
+      if (!job) {
+        return res.status(404).json({
+          success: false,
+          message: "Job not found",
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: "Job updated successfully",
+        job,
+      });
+    } catch (error) {
+      next(error);
+    }
   }
-});
+);
 
 module.exports = router;
