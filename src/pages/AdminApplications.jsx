@@ -6,7 +6,9 @@ import {
 import "./AdminApplications.css";
 
 function AdminApplications() {
-  const [adminKey, setAdminKey] = useState("");
+  const [adminKey, setAdminKey] = useState(
+    () => sessionStorage.getItem("adminKey") || ""
+  );
   const [authenticated, setAuthenticated] = useState(false);
   const [applications, setApplications] = useState([]);
   const [search, setSearch] = useState("");
@@ -26,52 +28,55 @@ function AdminApplications() {
   const itemsPerPage = 5;
   const statuses = ["Submitted", "Reviewed", "Shortlisted", "Rejected"];
 
-  // Load applications from the backend
-  const loadApplications = useCallback(async (
-  key,
-  page,
-  searchValue,
-  statusValue
-) => {
-    try {
-      setLoading(true);
-      setError("");
+  const loadApplications = useCallback(
+    async (key, page, searchValue, statusValue) => {
+      try {
+        setLoading(true);
+        setError("");
 
-      const data = await getApplications(key, {
-        page,
-        limit: itemsPerPage,
-        search: searchValue,
-        status: statusValue,
-      });
+        const data = await getApplications(key, {
+          page,
+          limit: itemsPerPage,
+          search: searchValue,
+          status: statusValue,
+        });
 
-      setApplications(data.applications || []);
-      setCurrentPage(data.currentPage);
-      setTotalPages(data.totalPages || 1);
-      setStatusCounts(
-        data.statusCounts || {
-          Submitted: 0,
-          Reviewed: 0,
-          Shortlisted: 0,
-          Rejected: 0,
-        }
-      );
+        setApplications(data.applications || []);
+        setCurrentPage(data.currentPage);
+        setTotalPages(data.totalPages || 1);
+        setStatusCounts(
+          data.statusCounts || {
+            Submitted: 0,
+            Reviewed: 0,
+            Shortlisted: 0,
+            Rejected: 0,
+          }
+        );
 
-      setAuthenticated(true);
-    } catch (err) {
-      setError(err.message || "Unable to load applications.");
-      setAuthenticated(false);
+        setAuthenticated(true);
+      } catch (err) {
+        setError(err.message || "Unable to load applications.");
+        setAuthenticated(false);
+        sessionStorage.removeItem("adminKey");
       } finally {
-    setLoading(false);
-  }
-}, []);
+        setLoading(false);
+      }
+    },
+    []
+  );
 
-  // Login triggers the first backend request
-  async function handleLogin(event) {
-    event.preventDefault();
-    await loadApplications(adminKey, 1, search, statusFilter);
-  }
+  // Restore the admin session after a page refresh
+  useEffect(() => {
+    const savedKey = sessionStorage.getItem("adminKey");
 
-  // Search and status filtering happen on the backend
+    if (savedKey) {
+      loadApplications(savedKey, 1, "", "All");
+    }
+  }, [loadApplications]);
+
+  // Login
+
+  // Search and status filtering
   useEffect(() => {
     if (!authenticated) return;
 
@@ -89,19 +94,17 @@ function AdminApplications() {
 
       await updateApplicationStatus(id, status, adminKey);
 
-      // Reload the current page and updated statistics
       await loadApplications(adminKey, currentPage, search, statusFilter);
     } catch (err) {
       setError(err.message || "Unable to update application status.");
     }
   }
 
-  // Load the selected backend page
   function handlePageChange(page) {
     loadApplications(adminKey, page, search, statusFilter);
   }
 
-  // Export every matching application, not just the current page
+  // Export applications as CSV
   async function exportApplicationsCSV() {
     try {
       setExporting(true);
@@ -142,7 +145,6 @@ function AdminApplications() {
       const escapeCSV = (value) => {
         let safeValue = String(value ?? "");
 
-        // Prevent spreadsheet formula injection
         if (/^[=+\-@\t\r]/.test(safeValue)) {
           safeValue = "'" + safeValue;
         }
@@ -186,6 +188,25 @@ function AdminApplications() {
     }
   }
 
+  function handleLogout() {
+    sessionStorage.removeItem("adminKey");
+
+    setAdminKey("");
+    setAuthenticated(false);
+    setApplications([]);
+    setSearch("");
+    setStatusFilter("All");
+    setCurrentPage(1);
+    setTotalPages(1);
+    setStatusCounts({
+      Submitted: 0,
+      Reviewed: 0,
+      Shortlisted: 0,
+      Rejected: 0,
+    });
+    setError("");
+  }
+
   const totalApplications = Object.values(statusCounts).reduce(
     (total, count) => total + count,
     0
@@ -194,7 +215,44 @@ function AdminApplications() {
   if (!authenticated) {
     return (
       <div className="admin-login-page">
-        <form className="admin-login-card" onSubmit={handleLogin}>
+        <form
+          className="admin-login-card"
+          onSubmit={async (event) => {
+            event.preventDefault();
+
+            try {
+              setLoading(true);
+              setError("");
+
+              const data = await getApplications(adminKey, {
+                page: 1,
+                limit: itemsPerPage,
+                search,
+                status: statusFilter,
+              });
+
+              sessionStorage.setItem("adminKey", adminKey);
+
+              setApplications(data.applications || []);
+              setCurrentPage(data.currentPage);
+              setTotalPages(data.totalPages || 1);
+              setStatusCounts(
+                data.statusCounts || {
+                  Submitted: 0,
+                  Reviewed: 0,
+                  Shortlisted: 0,
+                  Rejected: 0,
+                }
+              );
+
+              setAuthenticated(true);
+            } catch (err) {
+              setError(err.message || "Unable to load applications.");
+            } finally {
+              setLoading(false);
+            }
+          }}
+        >
           <h1>Admin Dashboard</h1>
           <p>Enter your admin key to view applications.</p>
 
@@ -243,25 +301,7 @@ function AdminApplications() {
             {exporting ? "Exporting..." : "Export CSV"}
           </button>
 
-          <button
-            className="admin-logout"
-            onClick={() => {
-              setAuthenticated(false);
-              setAdminKey("");
-              setApplications([]);
-              setSearch("");
-              setStatusFilter("All");
-              setCurrentPage(1);
-              setTotalPages(1);
-              setStatusCounts({
-                Submitted: 0,
-                Reviewed: 0,
-                Shortlisted: 0,
-                Rejected: 0,
-              });
-              setError("");
-            }}
-          >
+          <button className="admin-logout" onClick={handleLogout}>
             Logout
           </button>
         </div>
@@ -272,22 +312,18 @@ function AdminApplications() {
           <span>Total Applications</span>
           <strong>{totalApplications}</strong>
         </div>
-
         <div>
           <span>Submitted</span>
           <strong>{statusCounts.Submitted}</strong>
         </div>
-
         <div>
           <span>Reviewed</span>
           <strong>{statusCounts.Reviewed}</strong>
         </div>
-
         <div>
           <span>Shortlisted</span>
           <strong>{statusCounts.Shortlisted}</strong>
         </div>
-
         <div>
           <span>Rejected</span>
           <strong>{statusCounts.Rejected}</strong>
